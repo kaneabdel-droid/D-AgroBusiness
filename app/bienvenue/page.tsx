@@ -50,8 +50,9 @@ export default async function BienvenuePage() {
             </h1>
             <p className="mt-5 text-white/90">{t('Financement, intrants, parc matériel, production, usine de transformation, RH et comptabilité analytique pour les entreprises agro-industrielles.')}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/tarifs" className="rounded-md bg-vert px-5 py-3 text-sm font-semibold text-white shadow transition hover:bg-vert-fonce">{t('S’abonner')}</Link>
-              <Link href="/decouvrir-dagrobusiness" className="rounded-md border border-white/70 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white hover:text-primary">{t('Découvrir')}</Link>
+              <Link href="/signup" className="rounded-md bg-vert px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-vert-fonce">{t('Créer une organisation (Essai 7j)')}</Link>
+              <Link href="/decouvrir-dagrobusiness" className="rounded-md border border-white/70 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white hover:text-primary">{t('Découvrir')}</Link>
+              <Link href="/tarifs" className="rounded-md border border-white/40 px-5 py-3.5 text-sm font-medium text-white/90 hover:text-white">{t('Tarifs')}</Link>
             </div>
             <p className="mt-4 text-sm text-white/80">{t('7 jours d’essai gratuit, sans carte bancaire.')}</p>
           </div>

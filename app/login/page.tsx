@@ -5,6 +5,7 @@ import { creerT, estRtl } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { langueNavigateur } from '@/lib/i18n-server'
 import { pageSuivante } from '@/lib/suite'
+import { Sparkles, ArrowRight } from 'lucide-react'
 
 export default async function LoginPage({
   searchParams,
@@ -32,12 +33,25 @@ export default async function LoginPage({
           </p>
         )}
         <AuthForm mode="login" lang={lang} suite={suite} />
-        <p className="mt-6 text-center text-sm text-foreground-muted">
-          {t('Pas encore de compte ?')}{' '}
-          <Link href="/signup" className="font-medium text-primary underline">
-            {t('Créer une organisation')}
+
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-5 text-center transition-all hover:border-primary/50 hover:bg-primary/[0.08]">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-2">
+            <Sparkles className="w-3.5 h-3.5" /> {t('Nouvelle structure agro ?')}
+          </div>
+          <h3 className="font-heading font-bold text-foreground text-base">
+            {t('Créez votre organisation en 2 minutes')}
+          </h3>
+          <p className="text-xs text-foreground-muted mt-1">
+            {t('Production, transformation & SYSCOHADA • Essai 7 jours gratuit')}
+          </p>
+          <Link
+            href="/signup"
+            className="mt-3.5 inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary text-white text-sm font-bold shadow-sm hover:bg-primary-hover hover:shadow transition-all group"
+          >
+            <span>{t('Créer une organisation')}</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-        </p>
+        </div>
       </Card>
     </main>
   )
