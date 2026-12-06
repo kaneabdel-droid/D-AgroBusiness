@@ -68,9 +68,9 @@ export function Pied({ lang }: { lang: Lang }) {
 }
 
 const TARIFS_LOCAUX: Record<Niveau, { illimite: number; tranche: number; annuel: number }> = {
-  standard: { illimite: 150000, tranche: 75000, annuel: 40000 },
-  medium: { illimite: 250000, tranche: 125000, annuel: 60000 },
-  premium: { illimite: 300000, tranche: 150000, annuel: 75000 },
+  standard: { illimite: 250000, tranche: 125000, annuel: 65000 },
+  medium: { illimite: 350000, tranche: 175000, annuel: 100000 },
+  premium: { illimite: 400000, tranche: 200000, annuel: 120000 },
 }
 
 /** Trois cartes de tarifs divisées en Option SaaS + Option Local (licence illimitée + abonnement annuel). */

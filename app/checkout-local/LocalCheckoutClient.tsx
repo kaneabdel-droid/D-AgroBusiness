@@ -9,9 +9,9 @@ type LocalFormule = 'unlimited_full' | 'unlimited_tranche1' | 'annual'
 type LocalMethod = 'maketou' | 'caisse'
 
 const PLANS: Record<LocalPlan, { name: string; unlimited_full: number; unlimited_tranche1: number; annual: number }> = {
-  standard: { name: 'Standard Local', unlimited_full: 150000, unlimited_tranche1: 75000, annual: 40000 },
-  medium: { name: 'Medium Local', unlimited_full: 250000, unlimited_tranche1: 125000, annual: 60000 },
-  premium: { name: 'Premium Local', unlimited_full: 300000, unlimited_tranche1: 150000, annual: 75000 },
+  standard: { name: 'Standard Local', unlimited_full: 250000, unlimited_tranche1: 125000, annual: 65000 },
+  medium: { name: 'Medium Local', unlimited_full: 350000, unlimited_tranche1: 175000, annual: 100000 },
+  premium: { name: 'Premium Local', unlimited_full: 400000, unlimited_tranche1: 200000, annual: 120000 },
 }
 
 const FORMULE_LABELS: Record<LocalFormule, string> = {

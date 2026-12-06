@@ -7,9 +7,9 @@ type LocalLicenseTier = 'standard' | 'medium' | 'premium'
 type LocalPaymentStatus = 'full' | 'tranche_1' | 'suspended'
 
 const LOCAL_TIER_PRICES: Record<LocalLicenseTier, number> = {
-  standard: 150000,
-  medium: 250000,
-  premium: 300000,
+  standard: 250000,
+  medium: 350000,
+  premium: 400000,
 }
 
 export default function LicencesClient({ hasSigningKey = true }: { hasSigningKey?: boolean }) {
@@ -147,9 +147,9 @@ export default function LicencesClient({ hasSigningKey = true }: { hasSigningKey
             <div>
               <label htmlFor="tier" className="block text-sm font-medium text-foreground">Palier de licence</label>
               <select id="tier" name="tier" value={tier} onChange={(e) => setTier(e.target.value as LocalLicenseTier)} className={inputClass}>
-                <option value="standard">Standard — 150 000 FCFA</option>
-                <option value="medium">Medium (+ Usine) — 250 000 FCFA</option>
-                <option value="premium">Premium (+ Usine &amp; RH/Paie) — 300 000 FCFA</option>
+                <option value="standard">Standard — 250 000 FCFA</option>
+                <option value="medium">Medium (+ Usine) — 350 000 FCFA</option>
+                <option value="premium">Premium (+ Usine &amp; RH/Paie) — 400 000 FCFA</option>
               </select>
             </div>
             <div>

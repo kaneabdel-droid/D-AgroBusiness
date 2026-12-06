@@ -9,9 +9,9 @@ type LocalLicenseTier = 'standard' | 'medium' | 'premium'
 type LocalPaymentStatus = 'full' | 'tranche_1' | 'suspended'
 
 const LOCAL_TIER_PRICES: Record<LocalLicenseTier, number> = {
-  standard: 150000,
-  medium: 250000,
-  premium: 300000,
+  standard: 250000,
+  medium: 350000,
+  premium: 400000,
 }
 
 let cachedPrivateKey: crypto.KeyObject | null = null

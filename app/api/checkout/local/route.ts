@@ -12,9 +12,9 @@ type LocalFormule = 'unlimited_full' | 'unlimited_tranche1' | 'annual'
 type LocalMethod = 'maketou' | 'caisse'
 
 const LOCAL_PRICES: Record<LocalPlan, Record<LocalFormule, number>> = {
-  standard: { unlimited_full: 150000, unlimited_tranche1: 75000, annual: 40000 },
-  medium: { unlimited_full: 250000, unlimited_tranche1: 125000, annual: 60000 },
-  premium: { unlimited_full: 300000, unlimited_tranche1: 150000, annual: 75000 },
+  standard: { unlimited_full: 250000, unlimited_tranche1: 125000, annual: 65000 },
+  medium: { unlimited_full: 350000, unlimited_tranche1: 175000, annual: 100000 },
+  premium: { unlimited_full: 400000, unlimited_tranche1: 200000, annual: 120000 },
 }
 
 export async function POST(request: NextRequest) {
