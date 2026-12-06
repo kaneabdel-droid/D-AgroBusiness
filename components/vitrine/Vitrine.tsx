@@ -146,22 +146,39 @@ export function CartesTarifs({ lang }: { lang: Lang }) {
             <span>• Double-cliquez sur le Setup, choisissez vos raccourcis (Bureau, Menu Démarrer, Barre des tâches) et démarrez.</span>
           </p>
         </div>
-        <div className="flex flex-col items-center gap-1.5 shrink-0">
+        <div className="flex flex-col items-center gap-2 shrink-0">
           <a
             href="/downloads/D-AGROBUSINESS-Local-Setup.exe"
             download="D-AGROBUSINESS-Local-Setup.exe"
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary-hover transition"
           >
             <Download className="h-4 w-4" aria-hidden />
-            Télécharger l&apos;installateur Windows (.exe)
+            Installer sur Windows (.exe)
           </a>
-          <a
-            href="/downloads/d-agrobusiness-local-v1.0.0.zip"
-            download="d-agrobusiness-local-v1.0.0.zip"
-            className="text-xs font-medium text-primary hover:underline"
-          >
-            Version macOS / Linux / Mobile (.zip)
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold">
+            <a
+              href="/downloads/D-AGROBUSINESS-Local-Installer-Mac.command"
+              download="D-AGROBUSINESS-Local-Installer-Mac.command"
+              className="text-primary hover:underline"
+            >
+              macOS (1-clic)
+            </a>
+            <span className="text-foreground-muted">·</span>
+            <a
+              href="/local-app/index.html"
+              className="text-primary hover:underline"
+            >
+              Mobile Android / iOS (Installer)
+            </a>
+            <span className="text-foreground-muted">·</span>
+            <a
+              href="/downloads/d-agrobusiness-local-v1.0.0.zip"
+              download="d-agrobusiness-local-v1.0.0.zip"
+              className="text-foreground-muted hover:text-primary"
+            >
+              Linux (.zip)
+            </a>
+          </div>
         </div>
       </div>
     </div>

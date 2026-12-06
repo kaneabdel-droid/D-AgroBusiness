@@ -110,7 +110,13 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a href="/downloads/D-AGROBUSINESS-Local-Setup.exe" download="D-AGROBUSINESS-Local-Setup.exe" className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary-hover">
-            Télécharger Setup (.exe)
+            Windows (.exe)
+          </a>
+          <a href="/downloads/D-AGROBUSINESS-Local-Installer-Mac.command" download="D-AGROBUSINESS-Local-Installer-Mac.command" className="rounded-lg border border-primary/40 px-3.5 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground">
+            macOS (1-clic)
+          </a>
+          <a href="/local-app/index.html" className="rounded-lg border border-surface-border px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary">
+            Mobile Android / iOS
           </a>
           <a href="/checkout-local?plan=medium" className="rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground">
             Commander une licence locale

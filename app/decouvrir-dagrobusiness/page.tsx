@@ -92,9 +92,22 @@ export default async function DecouvrirPage({ searchParams }: { searchParams?: P
               <a
                 href="/downloads/D-AGROBUSINESS-Local-Setup.exe"
                 download="D-AGROBUSINESS-Local-Setup.exe"
-                className="rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#0A3A55] transition hover:bg-white/90"
+                className="rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#0A3A55] transition hover:bg-white/90"
               >
-                Télécharger D-AGROBUSINESS Local (.exe)
+                Windows (.exe)
+              </a>
+              <a
+                href="/downloads/D-AGROBUSINESS-Local-Installer-Mac.command"
+                download="D-AGROBUSINESS-Local-Installer-Mac.command"
+                className="rounded-md border border-white/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-[#0A3A55]"
+              >
+                macOS (1-clic)
+              </a>
+              <a
+                href="/local-app/index.html"
+                className="rounded-md border border-white/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-[#0A3A55]"
+              >
+                Mobile Android / iOS
               </a>
             </div>
           </div>
