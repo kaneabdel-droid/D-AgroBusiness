@@ -89,6 +89,13 @@ export default async function DecouvrirPage({ searchParams }: { searchParams?: P
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link href="/tarifs" className="rounded-md bg-vert px-6 py-3 text-sm font-semibold text-white transition hover:bg-vert-fonce">{t('S’abonner')}</Link>
               <Link href="/signup" className="rounded-md border border-white/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-primary">{t('Créer mon compte')}</Link>
+              <a
+                href="/downloads/D-AGROBUSINESS-Local-Setup.exe"
+                download="D-AGROBUSINESS-Local-Setup.exe"
+                className="rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#0A3A55] transition hover:bg-white/90"
+              >
+                Télécharger D-AGROBUSINESS Local (.exe)
+              </a>
             </div>
           </div>
         </section>

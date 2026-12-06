@@ -10,7 +10,8 @@ import { pageSuivante, suitePaiement } from '@/lib/suite'
 const PUBLIC_PREFIXES = [
   '/login', '/signup', '/forgot-password', '/update-password', '/auth',
   '/bienvenue', '/tarifs', '/decouvrir-dagrobusiness', '/guide',
-  '/api/webhooks', '/api/cron',
+  '/checkout-local', '/downloads',
+  '/api/webhooks', '/api/cron', '/api/admin', '/api/checkout/local',
   // Fichiers PWA (installabilité) : le matcher de proxy.ts n'exclut que les
   // extensions d'image, pas .json/.js/.html — sans ça, le navigateur reçoit
   // une redirection vers /login à la place du manifeste/service worker, ce

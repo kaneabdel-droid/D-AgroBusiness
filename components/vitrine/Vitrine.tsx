@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, X, Cloud, HardDrive, Download, WifiOff, ShieldCheck } from 'lucide-react'
 import { creerT, estRtl, type Lang } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import OfflineLandingBanner from '@/components/offline/OfflineLandingBanner'
@@ -67,33 +67,103 @@ export function Pied({ lang }: { lang: Lang }) {
   )
 }
 
-/** Trois cartes de tarifs : prix mensuel, contenu, et bouton d'abonnement. */
+const TARIFS_LOCAUX: Record<Niveau, { illimite: number; tranche: number; annuel: number }> = {
+  standard: { illimite: 150000, tranche: 75000, annuel: 40000 },
+  medium: { illimite: 250000, tranche: 125000, annuel: 60000 },
+  premium: { illimite: 300000, tranche: 150000, annuel: 75000 },
+}
+
+/** Trois cartes de tarifs divisées en Option SaaS + Option Local (licence illimitée + abonnement annuel). */
 export function CartesTarifs({ lang }: { lang: Lang }) {
   const t = creerT(lang)
   return (
-    <div className="grid gap-5 md:grid-cols-3">
-      {(Object.keys(NIVEAUX) as Niveau[]).map((n) => {
-        const vedette = n === 'medium'
-        return (
-          <div key={n} className={`flex flex-col rounded-xl border bg-surface p-6 ${vedette ? 'border-primary ring-2 ring-primary' : 'border-surface-border'} ${carteSurvol}`}>
-            {vedette && <p className="mb-2 inline-block self-start rounded-full bg-vert px-3 py-0.5 text-xs font-semibold text-white">{t('Le plus choisi')}</p>}
-            <h3 className="font-heading text-xl font-semibold">{t(NIVEAUX[n].nom)}</h3>
-            <p className="mt-2 text-3xl font-bold tabular-nums">{fcfa(NIVEAUX[n].prixMensuel)}</p>
-            <p className="text-sm text-foreground-muted">{t('par mois')}</p>
-            <ul className="mt-5 flex-1 space-y-2 text-sm">
-              {OFFRES[n].inclus.map((x) => (
-                <li key={x} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vert" aria-hidden />{t(x)}</li>
-              ))}
-              {OFFRES[n].exclus.map((x) => (
-                <li key={x} className="flex gap-2 text-foreground-muted"><X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{t('Sans')} : {t(x)}</span></li>
-              ))}
-            </ul>
-            <Link href={`/signup?niveau=${n}`} className={`mt-6 inline-flex items-center justify-center gap-1 rounded-md px-4 py-2.5 text-sm font-semibold transition ${vedette ? 'bg-primary text-primary-foreground hover:bg-primary-hover' : 'border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground'}`}>
-              {t('S’abonner')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-            </Link>
-          </div>
-        )
-      })}
+    <div className="space-y-8">
+      <div className="grid gap-5 md:grid-cols-3">
+        {(Object.keys(NIVEAUX) as Niveau[]).map((n) => {
+          const vedette = n === 'medium'
+          const loc = TARIFS_LOCAUX[n]
+          return (
+            <div key={n} className={`flex flex-col rounded-xl border bg-surface p-6 ${vedette ? 'border-primary ring-2 ring-primary' : 'border-surface-border'} ${carteSurvol}`}>
+              {vedette && <p className="mb-2 inline-block self-start rounded-full bg-vert px-3 py-0.5 text-xs font-semibold text-white">{t('Le plus choisi')}</p>}
+              <h3 className="font-heading text-xl font-semibold">{t(NIVEAUX[n].nom)}</h3>
+
+              <ul className="mt-4 mb-5 flex-1 space-y-2 text-sm">
+                {OFFRES[n].inclus.map((x) => (
+                  <li key={x} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vert" aria-hidden />{t(x)}</li>
+                ))}
+                {OFFRES[n].exclus.map((x) => (
+                  <li key={x} className="flex gap-2 text-foreground-muted"><X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{t('Sans')} : {t(x)}</span></li>
+                ))}
+              </ul>
+
+              {/* Partie 1 : Option SaaS */}
+              <div className="rounded-xl border border-surface-border bg-background p-4 mb-3">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-1">
+                  <Cloud className="h-3.5 w-3.5" aria-hidden /> Option SaaS (Cloud)
+                </p>
+                <p className="text-2xl font-bold tabular-nums">{fcfa(NIVEAUX[n].prixMensuel)} <span className="text-xs font-normal text-foreground-muted">/ {t('mois')}</span></p>
+                <Link href={`/signup?niveau=${n}`} className={`mt-3 w-full inline-flex items-center justify-center gap-1 rounded-md px-4 py-2 text-xs font-semibold transition ${vedette ? 'bg-primary text-primary-foreground hover:bg-primary-hover' : 'border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground'}`}>
+                  {t('S’abonner')} (SaaS) <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+                </Link>
+              </div>
+
+              {/* Partie 2 : Option Local */}
+              <div className="rounded-xl border border-primary/25 bg-background/80 p-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground mb-2">
+                  <HardDrive className="h-3.5 w-3.5 text-primary" aria-hidden /> Option Local (Installable)
+                </p>
+                <div className="space-y-1.5 text-xs mb-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-foreground-muted font-medium">Licence illimitée</span>
+                    <span className="text-sm font-extrabold tabular-nums">{fcfa(loc.illimite)}</span>
+                  </div>
+                  <p className="text-[11px] text-foreground-muted">
+                    ou 2 tranches de <strong>{fcfa(loc.tranche)}</strong> (suspension si impayé)
+                  </p>
+                  <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-surface-border">
+                    <span className="text-foreground-muted font-medium">Abonnement annuel</span>
+                    <span className="text-sm font-extrabold text-primary tabular-nums">{fcfa(loc.annuel)} / an</span>
+                  </div>
+                </div>
+                <Link href={`/checkout-local?plan=${n}`} className="w-full inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary bg-surface px-4 py-2 text-xs font-semibold transition hover:bg-primary hover:text-primary-foreground">
+                  Commander {t(NIVEAUX[n].nom)} Local <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Bandeau téléchargement 1-clic D-AGROBUSINESS Local */}
+      <div className="rounded-2xl border border-surface-border bg-surface p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+        <div className="space-y-1.5 text-center md:text-start">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+            <WifiOff className="h-3.5 w-3.5" aria-hidden /> D-AGROBUSINESS Local — Essai gratuit 7 jours inclus
+          </span>
+          <h3 className="font-heading text-lg font-bold">Installation automatique en 1 clic (sans décompression)</h3>
+          <p className="text-xs text-foreground-muted flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-vert" aria-hidden /> Hors-ligne, LAN, Bluetooth &amp; Cloud chiffré</span>
+            <span>• Double-cliquez sur le Setup, choisissez vos raccourcis (Bureau, Menu Démarrer, Barre des tâches) et démarrez.</span>
+          </p>
+        </div>
+        <div className="flex flex-col items-center gap-1.5 shrink-0">
+          <a
+            href="/downloads/D-AGROBUSINESS-Local-Setup.exe"
+            download="D-AGROBUSINESS-Local-Setup.exe"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary-hover transition"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Télécharger l&apos;installateur Windows (.exe)
+          </a>
+          <a
+            href="/downloads/d-agrobusiness-local-v1.0.0.zip"
+            download="d-agrobusiness-local-v1.0.0.zip"
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            Version macOS / Linux / Mobile (.zip)
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { LayoutDashboard, Building2, CreditCard, Settings, LogOut } from 'lucide-react'
+import { LayoutDashboard, Building2, CreditCard, Settings, LogOut, KeyRound } from 'lucide-react'
 import { adminConnecte } from '@/lib/admin/garde'
 import { creerT } from '@/lib/i18n'
 import { langueNavigateur } from '@/lib/i18n-server'
@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin', label: t('Tableau de bord'), icon: LayoutDashboard },
     { href: '/admin/entreprises', label: t('Entreprises'), icon: Building2 },
     { href: '/admin/paiements', label: t('Paiements'), icon: CreditCard },
+    { href: '/admin/licences', label: t('Licences Locales'), icon: KeyRound },
     { href: '/admin/config', label: t('Configuration'), icon: Settings },
   ]
 

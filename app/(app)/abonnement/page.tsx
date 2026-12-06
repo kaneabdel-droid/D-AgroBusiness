@@ -100,6 +100,23 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
           </TableWrap>
         </>
       )}
+
+      {/* Version Installable : D-AGROBUSINESS Local */}
+      <div className="mt-8 rounded-xl border border-surface-border bg-surface p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">Option Local — Sans Internet requis · Essai 7 jours</p>
+          <p className="font-heading text-base font-bold mt-1">D-AGROBUSINESS Local (Standard 150k / Medium 250k / Premium 300k F ou dès 40k F/an)</p>
+          <p className="text-xs text-foreground-muted mt-0.5">Installateur automatique Windows (.exe) sans décompression — choisissez vos raccourcis Bureau, Menu Démarrer et Barre des tâches.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a href="/downloads/D-AGROBUSINESS-Local-Setup.exe" download="D-AGROBUSINESS-Local-Setup.exe" className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary-hover">
+            Télécharger Setup (.exe)
+          </a>
+          <a href="/checkout-local?plan=medium" className="rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground">
+            Commander une licence locale
+          </a>
+        </div>
+      </div>
     </>
   )
 }

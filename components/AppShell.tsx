@@ -34,6 +34,7 @@ import {
   LineChart,
   Flag,
   CalendarDays,
+  ChevronRight,
   Building2,
   CalendarRange,
   FileText,
@@ -138,6 +139,9 @@ export function AppShell({
   const { t, lang } = useT()
   const [ouvert, setOuvert] = useState(false)
   const [menuOuvert, setMenuOuvert] = useState<string | null>(null)
+  const [groupesOuverts, setGroupesOuverts] = useState<Record<string, boolean>>({})
+  const toggleGroupe = (titre: string) =>
+    setGroupesOuverts((prev) => ({ ...prev, [titre]: !prev[titre] }))
   const navHorizontalRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const typeVente = useSearchParams().get('type') === 'marche' ? 'marche' : 'distribution'
@@ -198,45 +202,74 @@ export function AppShell({
     (!item.requiertRh || accesRh) && (!item.requiertUsine || accesUsine) && permissionMenu(permissions, item.href, roleCle, 'lire')
 
   const nav = (
-    <nav className="flex-1 space-y-6 overflow-y-auto p-4" aria-label={t('Navigation principale')}>
+    <nav className="flex-1 space-y-1.5 overflow-y-auto p-4" aria-label={t('Navigation principale')}>
       {NAV.map((groupe) => ({ ...groupe, items: groupe.items.filter(visible) }))
         .filter((groupe) => groupe.items.length > 0)
-        .map((groupe) => (
-        <div key={groupe.titre}>
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-            {t(groupe.titre)}
-          </p>
-          <ul className="space-y-1">
-            {groupe.items.map(({ href, label, icon: Icon }) => {
-              const [chemin, requete] = href.split('?')
-              const actif =
-                chemin === '/'
-                  ? pathname === '/'
-                  : pathname.startsWith(chemin) &&
-                    !CHEMINS.some((c) => c.length > chemin.length && c.startsWith(`${chemin}/`) && pathname.startsWith(c)) &&
-                    (!requete || (chemin === '/ventes' && requete === `type=${typeVente}`))
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setOuvert(false)}
-                    aria-current={actif ? 'page' : undefined}
-                    className={cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-                      actif
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-surface'
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                    {t(label)}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
+        .map((groupe) => {
+          const estOuvert = Boolean(groupesOuverts[groupe.titre])
+          const aUnItemActif = groupe.items.some(({ href }) => {
+            const [chemin, requete] = href.split('?')
+            return chemin === '/'
+              ? pathname === '/'
+              : pathname.startsWith(chemin) &&
+                  !CHEMINS.some((c) => c.length > chemin.length && c.startsWith(`${chemin}/`) && pathname.startsWith(c)) &&
+                  (!requete || (chemin === '/ventes' && requete === `type=${typeVente}`))
+          })
+
+          return (
+            <div key={groupe.titre}>
+              <button
+                type="button"
+                onClick={() => toggleGroupe(groupe.titre)}
+                aria-expanded={estOuvert}
+                className={cn(
+                  'flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors cursor-pointer hover:bg-surface',
+                  aUnItemActif ? 'text-primary' : 'text-foreground-muted hover:text-foreground'
+                )}
+              >
+                <span className="truncate">{t(groupe.titre)}</span>
+                <ChevronRight
+                  className={cn(
+                    'h-4 w-4 shrink-0 transition-transform duration-150',
+                    estOuvert && 'rotate-90'
+                  )}
+                  aria-hidden
+                />
+              </button>
+              {estOuvert && (
+                <ul className="mt-1 space-y-1 pl-1">
+                  {groupe.items.map(({ href, label, icon: Icon }) => {
+                    const [chemin, requete] = href.split('?')
+                    const actif =
+                      chemin === '/'
+                        ? pathname === '/'
+                        : pathname.startsWith(chemin) &&
+                          !CHEMINS.some((c) => c.length > chemin.length && c.startsWith(`${chemin}/`) && pathname.startsWith(c)) &&
+                          (!requete || (chemin === '/ventes' && requete === `type=${typeVente}`))
+                    return (
+                      <li key={href}>
+                        <Link
+                          href={href}
+                          onClick={() => setOuvert(false)}
+                          aria-current={actif ? 'page' : undefined}
+                          className={cn(
+                            'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                            actif
+                              ? 'bg-primary text-primary-foreground'
+                              : 'text-foreground hover:bg-surface'
+                          )}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                          {t(label)}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          )
+        })}
     </nav>
   )
 
