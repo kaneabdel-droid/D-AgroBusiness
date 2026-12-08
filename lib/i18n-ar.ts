@@ -1774,4 +1774,8 @@ export const AR: Record<string, string> = {
   "Nouvelle structure agro ?": "مؤسسة زراعية جديدة؟",
   "Créez votre organisation en 2 minutes": "أنشئ مؤسستك في دقيقتين",
   "Production, transformation & SYSCOHADA • Essai 7 jours gratuit": "الإنتاج، التحويل ونظام سيسكوهادا • تجربة مجانية لمدة 7 أيام",
+  "Invalid credentials": "بيانات الاعتماد غير صالحة",
+  "Auth required": "المصادقة مطلوبة",
+  "Server error": "خطأ في الخادم",
+  "JSON invalide": "تنسيق JSON غير صالح",
 }

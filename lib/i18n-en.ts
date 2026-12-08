@@ -1796,4 +1796,8 @@ export const EN: Record<string, string> = {
   "Nouvelle structure agro ?": "New agro-business organization?",
   "Créez votre organisation en 2 minutes": "Create your organization in 2 minutes",
   "Production, transformation & SYSCOHADA • Essai 7 jours gratuit": "Production, processing & SYSCOHADA • 7-day free trial",
+  "Invalid credentials": "Invalid credentials",
+  "Auth required": "Authentication required",
+  "Server error": "Server error",
+  "JSON invalide": "Invalid JSON",
 }
