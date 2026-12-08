@@ -5,6 +5,8 @@ import { createClient as createServerSupabase } from '@/utils/supabase/server'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+const ALL_TENANT_TABLES: string[] = ["departements","secteurs_projets","campagnes","tiers","produits","magasins","achats","ventes","comptes_tresorerie","operations_tresorerie","contrats_financement","materiels","productions","recoltes","ordres_fabrication","employes","budgets","lots","prestations_materiel","ecritures"]
+
 const STORE_MAPPINGS: { localStore: string; table: string; fields: Record<string, string> }[] = [
   {
     "localStore": "campagnes",
@@ -147,8 +149,21 @@ async function exportTenantData(sb: any, user: any) {
     }
   }
 
+  const rawTables: Record<string, any[]> = {}
+  for (const tbl of ALL_TENANT_TABLES) {
+    try {
+      let q = sb.from(tbl).select('*').limit(500)
+      const { data: rRows, error: rErr } = await q
+      if (!rErr && Array.isArray(rRows)) {
+        rawTables[tbl] = rRows
+        counts[tbl] = rRows.length
+      }
+    } catch {}
+  }
+
   return {
     ok: true,
+    rawTables,
     app: 'd-agrobusiness',
     organizationName: orgName,
     userEmail: user.email || '',
@@ -159,7 +174,7 @@ async function exportTenantData(sb: any, user: any) {
   }
 }
 
-async function importLocalData(sb: any, user: any, incomingStores: Record<string, any[]>) {
+async function importLocalData(sb: any, user: any, incomingStores: Record<string, any[]>, incomingRawTables?: Record<string, any[]>) {
   const { tenantId, orgName } = await resolveTenantContext(sb, user.id)
   const importedCounts: Record<string, number> = {}
   const skippedTables: string[] = []
@@ -198,6 +213,23 @@ async function importLocalData(sb: any, user: any, incomingStores: Record<string
     if (okCount === 0 && items.length > 0) skippedTables.push(m.table)
   }
 
+  if (incomingRawTables && typeof incomingRawTables === 'object') {
+    for (const tbl of ALL_TENANT_TABLES) {
+      const rows = incomingRawTables[tbl]
+      if (!Array.isArray(rows) || rows.length === 0) continue
+      let c = 0
+      for (const r of rows) {
+        if (!r || typeof r !== 'object') continue
+        try {
+          const payload = { ...r }
+          const { error } = await sb.from(tbl).upsert(payload, { onConflict: 'id' })
+          if (!error) c++
+        } catch {}
+      }
+      if (c > 0) importedCounts[tbl] = c
+    }
+  }
+
   return {
     ok: true,
     app: 'd-agrobusiness',
@@ -234,7 +266,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status, headers })
     }
     if (body.action === 'import') {
-      const res = await importLocalData(auth.sb, auth.user, body.stores || {})
+      const res = await importLocalData(auth.sb, auth.user, body.stores || {}, body.rawTables)
       return NextResponse.json(res, { headers })
     }
     const payload = await exportTenantData(auth.sb, auth.user)

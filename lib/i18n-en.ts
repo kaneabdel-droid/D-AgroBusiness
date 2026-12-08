@@ -1800,4 +1800,5 @@ export const EN: Record<string, string> = {
   "Auth required": "Authentication required",
   "Server error": "Server error",
   "JSON invalide": "Invalid JSON",
+  "Unauthorized": "Unauthorized",
 }

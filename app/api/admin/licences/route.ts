@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
 import { adminConnecte } from '@/lib/admin/garde'
 
 export const runtime = 'nodejs'
@@ -119,3 +120,25 @@ export async function POST(request: NextRequest) {
   }
 }
 
+
+export async function GET() {
+  try {
+    const user = await adminConnecte()
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (!url || !key) return NextResponse.json({ subscriptions: [] })
+    const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+    const { data, error } = await admin
+      .from('abonnement_paiements')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50)
+    if (error) return NextResponse.json({ subscriptions: [] })
+    return NextResponse.json({ subscriptions: data || [] })
+  } catch {
+    return NextResponse.json({ subscriptions: [] })
+  }
+}

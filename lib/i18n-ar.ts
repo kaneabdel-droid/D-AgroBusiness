@@ -1778,4 +1778,5 @@ export const AR: Record<string, string> = {
   "Auth required": "المصادقة مطلوبة",
   "Server error": "خطأ في الخادم",
   "JSON invalide": "تنسيق JSON غير صالح",
+  "Unauthorized": "غير مصرح",
 }
