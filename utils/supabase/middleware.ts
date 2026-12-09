@@ -67,6 +67,10 @@ function createAdminIdentityMiddlewareClient(
 }
 
 export async function updateSession(request: NextRequest) {
+  if (process.env.DEMBA_LOCAL_MODE === '1') {
+    if (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/connexion') { const url = request.nextUrl.clone(); url.pathname = '/'; return NextResponse.redirect(url) }
+    return NextResponse.next({ request })
+  }
   // Chemin demandé, lu par le layout (contrôle d'expiration de l'abonnement) sans requête supplémentaire à la base
   request.headers.set('x-pathname', request.nextUrl.pathname)
   let supabaseResponse = NextResponse.next({ request })

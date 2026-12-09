@@ -18,13 +18,17 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+const isDembaLocalMode = process.env.DEMBA_LOCAL_MODE === '1';
+
 const nextConfig: NextConfig = {
+  ...(isDembaLocalMode ? { output: 'standalone' as const } : {}),
   experimental: {
     // Import CSV des barèmes de retenue à la source (fichier de plusieurs Mo)
     serverActions: { bodySizeLimit: '10mb' },
   },
   poweredByHeader: false,
   async headers() {
+    if (isDembaLocalMode) return [];
     return [
       {
         source: '/:path*',

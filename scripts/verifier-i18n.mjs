@@ -47,7 +47,7 @@ function fichiers(dir, acc = []) {
   for (const e of fs.readdirSync(path.join(racine, dir), { withFileTypes: true })) {
     const p = path.posix.join(dir, e.name)
     if (e.isDirectory()) {
-      if (!['node_modules', '.next', 'ui'].includes(e.name)) fichiers(p, acc)
+      if (!['node_modules', '.next', 'ui', 'local-engine'].includes(e.name)) fichiers(p, acc)
     } else if (/\.(ts|tsx)$/.test(e.name) && !/i18n/.test(e.name)) acc.push(p)
   }
   return acc
