@@ -52,12 +52,15 @@ function createInitialDb(): LocalDatabase {
         {
           id: DEFAULT_GIE_ID,
           nom: 'D-AGROBUSINESS (Mode Local)',
+          niveau: 'premium',
+          referentiel: 'SYSCOHADA',
           abonnement_statut: 'actif',
           subscription_tier: 'premium',
           devise: 'XOF',
           pays: 'SN',
           compte_verrouille: false,
-          essai_expire_le: null,
+          essai_expire_le: '2099-12-31T23:59:59.000Z',
+          abonnement_expire_le: '2099-12-31T23:59:59.000Z',
           created_at: now,
         },
       ],
@@ -66,6 +69,7 @@ function createInitialDb(): LocalDatabase {
           id: DEFAULT_USER_ID,
           organisation_id: DEFAULT_GIE_ID,
           role: 'admin',
+          actif: true,
           identifiant: 'admin',
           nom_complet: 'Administrateur Local',
           email: 'local@d-agrobusiness.app',
@@ -164,7 +168,9 @@ export function replaceAllTablesFromSaas(payload: {
     for (const g of gies) {
       if (g.id === activeGieId) {
         g.compte_verrouille = false
-        g.essai_expire_le = null
+        g.essai_expire_le = '2099-12-31T23:59:59.000Z'
+        g.abonnement_expire_le = '2099-12-31T23:59:59.000Z'
+        if (!g.niveau) g.niveau = 'premium'
         if (!g.subscription_tier) g.subscription_tier = 'premium'
       }
     }

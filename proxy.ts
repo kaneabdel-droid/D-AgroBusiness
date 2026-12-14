@@ -1,11 +1,13 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { type NextRequest } from 'next/server'
 import { updateSession } from '@/utils/supabase/middleware'
 
 export async function proxy(request: NextRequest) {
   if (process.env.DEMBA_LOCAL_MODE === '1') {
     if (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/connexion') { const url = request.nextUrl.clone(); url.pathname = '/'; return NextResponse.redirect(url) }
-    return NextResponse.next({ request })
+    const reqHeaders = new Headers(request.headers)
+    reqHeaders.set('x-pathname', request.nextUrl.pathname)
+    return NextResponse.next({ request: { headers: reqHeaders } })
   }
   return await updateSession(request)
 }

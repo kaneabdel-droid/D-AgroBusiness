@@ -658,6 +658,10 @@ export function createLocalSupabaseServerClient() {
         const { data } = await this.getUser()
         return { data: { session: data.user ? { user: data.user, access_token: 'local-mode' } : null }, error: null }
       },
+      async getClaims() {
+        const { data } = await this.getUser()
+        return { data: data.user ? { claims: { sub: data.user.id, email: data.user.email } } : null, error: null }
+      },
       async signInWithPassword() {
         const { data } = await this.getUser()
         return { data: { user: data.user, session: data.user ? { user: data.user } : null }, error: null }
