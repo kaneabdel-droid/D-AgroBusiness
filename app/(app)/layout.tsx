@@ -12,7 +12,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getContexte()
   // Essai terminé sans paiement, ou compte verrouillé : seule la page Abonnement (paiement) reste accessible.
   const chemin = (await headers()).get('x-pathname') ?? ''
-  if (!abonnementActif(ctx.abonnement) && !chemin.startsWith('/abonnement')) redirect('/abonnement?expire=1')
+  if (process.env.DEMBA_LOCAL_MODE !== '1' && !abonnementActif(ctx.abonnement) && !chemin.startsWith('/abonnement')) {
+    redirect('/abonnement?expire=1')
+  }
   const t = creerT(ctx.lang)
 
   const cookieStore = await cookies()
