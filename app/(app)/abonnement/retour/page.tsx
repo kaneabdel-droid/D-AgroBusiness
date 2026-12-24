@@ -8,6 +8,7 @@ import { fetchMaketouCart, mapMaketouStatus } from '@/lib/payments/maketou'
 import { verifyMonerooPayment } from '@/lib/payments/moneroo'
 import { applyPaymentResult } from '@/lib/payments/fulfill'
 import { Card, PageHeader } from '@/components/ui/card'
+import { FacturePaiementButton } from '@/components/FacturePaiementButton'
 
 /** Page de retour du prestataire : le statut vient toujours de la base ; un paiement encore en attente est re-vérifié auprès du prestataire. */
 export default async function RetourPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
@@ -17,7 +18,7 @@ export default async function RetourPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient()
 
   const lire = async () =>
-    ref ? (await supabase.from('abonnement_paiements').select('statut, niveau, mois, provider, provider_reference').eq('id', ref).maybeSingle()).data : null
+    ref ? (await supabase.from('abonnement_paiements').select('id, statut, niveau, mois, montant, devise, provider, provider_reference, created_at').eq('id', ref).maybeSingle()).data : null
   let paiement = await lire()
 
   if (paiement?.statut === 'pending' && paiement.provider_reference) {
@@ -47,6 +48,28 @@ export default async function RetourPage({ searchParams }: { searchParams: Promi
           <>
             <p className="text-lg font-semibold text-success">{t('Paiement confirmé')}</p>
             <p className="mt-2 text-sm">{t('Votre abonnement {niveau} est activé.', { niveau: NIVEAUX[paiement!.niveau as Niveau]?.nom ?? '' })}</p>
+            {paiement && (
+              <div className="mt-4">
+                <FacturePaiementButton
+                  variant="primary"
+                  label="Télécharger / Imprimer la facture (PDF)"
+                  data={{
+                    reference: paiement.provider_reference || paiement.id,
+                    dateEmission: paiement.created_at,
+                    produit: 'D-AGROBUSINESS',
+                    type: 'saas',
+                    offre: `Abonnement SaaS ${NIVEAUX[paiement.niveau as Niveau]?.nom ?? paiement.niveau}`,
+                    details: `Durée : ${paiement.mois} mois`,
+                    montant: Number(paiement.montant || 0),
+                    devise: paiement.devise || 'FCFA',
+                    moyenPaiement: paiement.provider || 'maketou',
+                    statut: 'paye',
+                    clientNom: ctx.organisationNom || 'Client D-AGROBUSINESS',
+                    clientEmail: ctx.email || null,
+                  }}
+                />
+              </div>
+            )}
             <Link href="/" className="mt-4 inline-block font-medium text-primary underline">{t('Aller au tableau de bord')}</Link>
           </>
         ) : statut === 'failed' ? (

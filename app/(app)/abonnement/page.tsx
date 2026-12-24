@@ -6,6 +6,7 @@ import { finAcces, joursRestants, abonnementActif, NIVEAUX, type Niveau } from '
 import { moyensDisponibles } from '@/lib/payments/moyens'
 import { Card, PageHeader, TableWrap, th, td } from '@/components/ui/card'
 import { AbonnementForm } from '@/components/AbonnementForm'
+import { FacturePaiementButton } from '@/components/FacturePaiementButton'
 import { initierPaiement } from './actions'
 
 const STATUTS: Record<string, string> = { pending: 'En attente', completed: 'Payé', failed: 'Échoué' }
@@ -83,7 +84,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
             <thead>
               <tr>
                 <th className={th}>{t('Date')}</th><th className={th}>{t('Niveau')}</th><th className={th}>{t('Durée')}</th>
-                <th className={`${th} text-end`}>{t('Montant')}</th><th className={th}>{t('Statut')}</th>
+                <th className={`${th} text-end`}>{t('Montant')}</th><th className={th}>{t('Statut')}</th><th className={th}>{t('Facture')}</th>
               </tr>
             </thead>
             <tbody>
@@ -94,6 +95,28 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
                   <td className={td}>{t('{n} mois', { n: p.mois })}</td>
                   <td className={`${td} text-end tabular-nums`}>{fcfa(Number(p.montant))}</td>
                   <td className={`${td} ${p.statut === 'completed' ? 'text-success' : p.statut === 'failed' ? 'text-danger' : ''}`}>{t(STATUTS[p.statut])}</td>
+                  <td className={td}>
+                    {p.statut !== 'failed' && (
+                      <FacturePaiementButton
+                        variant="compact"
+                        label={p.statut === 'completed' ? 'Facture' : 'Proforma'}
+                        data={{
+                          reference: p.provider_reference || p.id,
+                          dateEmission: p.created_at,
+                          produit: 'D-AGROBUSINESS',
+                          type: 'saas',
+                          offre: `Abonnement SaaS ${NIVEAUX[p.niveau as Niveau]?.nom ?? p.niveau}`,
+                          details: `Durée : ${p.mois} mois`,
+                          montant: Number(p.montant || 0),
+                          devise: p.devise || 'FCFA',
+                          moyenPaiement: p.provider || 'maketou',
+                          statut: p.statut === 'completed' ? 'paye' : 'en_attente',
+                          clientNom: ctx.organisationNom || 'Client D-AGROBUSINESS',
+                          clientEmail: ctx.email || null,
+                        }}
+                      />
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

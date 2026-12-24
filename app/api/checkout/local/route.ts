@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const returnUrl = `${siteUrl}/tarifs?local_ref=${encodeURIComponent(reference)}`
+    const returnUrl = `${siteUrl}/checkout-local?paid=1&ref=${encodeURIComponent(reference)}&plan=${encodeURIComponent(plan)}&formule=${encodeURIComponent(formule)}&montant=${montant}&client=${encodeURIComponent(orgName)}&email=${encodeURIComponent(email)}&tel=${encodeURIComponent(phoneLocal)}&postes=${maxDevices}`
     const result = await initiateMaketouPayment({
       productId: maketouProductId,
       reference,
