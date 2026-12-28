@@ -18,7 +18,14 @@ export type GroupeMenu = {
 export const MENUS: GroupeMenu[] = [
   {
     titre: 'Pilotage',
-    items: [{ href: '/', label: 'Tableau de bord' }],
+    items: [
+      { href: '/', label: 'Tableau de bord' },
+      { href: '/pilotage/budgets', label: 'Budgets' },
+      { href: '/pilotage/etats', label: 'États et ratios' },
+      { href: '/pilotage/campagnes', label: 'Bilans de campagne' },
+      { href: '/pilotage/rapport-mensuel', label: 'Rapport mensuel' },
+      { href: '/pilotage/tva', label: 'TVA' },
+    ],
   },
   {
     titre: 'Référentiels',
@@ -78,16 +85,6 @@ export const MENUS: GroupeMenu[] = [
       { href: '/subventions', label: 'Subventions' },
       { href: '/materiel', label: 'Parc matériel' },
       { href: '/materiel/prestations', label: 'Prestations du matériel' },
-    ],
-  },
-  {
-    titre: 'Pilotage',
-    items: [
-      { href: '/pilotage/budgets', label: 'Budgets' },
-      { href: '/pilotage/etats', label: 'États et ratios' },
-      { href: '/pilotage/campagnes', label: 'Bilans de campagne' },
-      { href: '/pilotage/rapport-mensuel', label: 'Rapport mensuel' },
-      { href: '/pilotage/tva', label: 'TVA' },
     ],
   },
   {

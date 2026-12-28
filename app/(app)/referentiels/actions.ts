@@ -27,7 +27,7 @@ export async function addDepartement(formData: FormData): Promise<Resultat> {
     type: txt(formData, 'type') || 'autre',
   })
   if (error) return message(error)
-  revalidatePath('/referentiels/departements')
+  revalidatePath('/', 'layout')
   return { success: true }
 }
 
@@ -44,7 +44,7 @@ export async function addSecteur(formData: FormData): Promise<Resultat> {
     superficie_ha: superficie ? Number(superficie) : null,
   })
   if (error) return message(error)
-  revalidatePath('/referentiels/secteurs')
+  revalidatePath('/', 'layout')
   return { success: true }
 }
 
@@ -73,7 +73,7 @@ export async function addCampagne(formData: FormData): Promise<Resultat> {
     date_fin: txt(formData, 'date_fin'),
   })
   if (error) return message(error)
-  revalidatePath('/referentiels/campagnes')
+  revalidatePath('/', 'layout')
   return { success: true }
 }
 
@@ -93,7 +93,7 @@ export async function addTiers(formData: FormData): Promise<Resultat> {
     nif: opt(formData, 'nif'),
   })
   if (error) return message(error)
-  revalidatePath('/referentiels/tiers')
+  revalidatePath('/', 'layout')
   return { success: true }
 }
 

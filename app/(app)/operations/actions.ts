@@ -24,17 +24,49 @@ export async function addProduit(formData: FormData): Promise<Resultat> {
   const ctx = await getContexte()
   const supabase = await createClient()
   const prix = txt(formData, 'prix_reference')
-  const { error } = await supabase.from('produits').insert({
-    organisation_id: ctx.organisationId,
-    code: txt(formData, 'code').toUpperCase(),
-    nom: txt(formData, 'nom'),
-    categorie: txt(formData, 'categorie'),
-    unite: txt(formData, 'unite') || 'kg',
-    taux_tva: Number(txt(formData, 'taux_tva') || 0),
-    prix_reference: prix ? Number(prix) : null,
-    variete_obligatoire: txt(formData, 'variete_obligatoire') === 'oui',
-  })
+  const stockInitial = Number(txt(formData, 'stock_initial') || 0)
+  const magasinId = opt(formData, 'magasin_id')
+
+  if (Number.isNaN(stockInitial) || stockInitial < 0) {
+    return { error: 'Le stock initial doit être positif ou nul.' }
+  }
+  if (stockInitial > 0 && !magasinId) {
+    return { error: 'Veuillez sélectionner le magasin qui abrite ce stock initial.' }
+  }
+
+  const { data: prod, error } = await supabase
+    .from('produits')
+    .insert({
+      organisation_id: ctx.organisationId,
+      code: txt(formData, 'code').toUpperCase(),
+      nom: txt(formData, 'nom'),
+      categorie: txt(formData, 'categorie'),
+      unite: txt(formData, 'unite') || 'kg',
+      taux_tva: Number(txt(formData, 'taux_tva') || 0),
+      prix_reference: prix ? Number(prix) : null,
+      variete_obligatoire: txt(formData, 'variete_obligatoire') === 'oui',
+    })
+    .select('id')
+    .single()
   if (error) return message(error)
+
+  if (stockInitial > 0 && prod?.id && magasinId) {
+    const valeur = prix ? Math.round(stockInitial * Number(prix) * 100) / 100 : 0
+    const { error: mvtError } = await supabase.from('mouvements_stock').insert({
+      organisation_id: ctx.organisationId,
+      date_mouvement: new Date().toISOString().slice(0, 10),
+      magasin_id: magasinId,
+      produit_id: prod.id,
+      propriete: 'propre',
+      quantite: stockInitial,
+      valeur,
+      type: 'stock_initial',
+      source_type: 'produits',
+      source_id: prod.id,
+    })
+    if (mvtError) return message(mvtError)
+  }
+
   rafraichir()
   return { success: true }
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Phone } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 import { createClient } from '@/utils/supabase/server'
 import { getContexte } from '@/lib/session'
 import { peutMenu } from '@/lib/permissions'
@@ -133,6 +133,9 @@ export default async function PrestationsMaterielPage() {
               taux_part: p.taux_part != null ? Number(p.taux_part) : null,
               prix_unitaire_part: p.prix_unitaire_part != null ? Number(p.prix_unitaire_part) : null,
               montant: Number(p.montant),
+              latitude: p.latitude != null ? Number(p.latitude) : null,
+              longitude: p.longitude != null ? Number(p.longitude) : null,
+              localisation_adresse: p.localisation_adresse ?? null,
             }
             return (
               <tr key={p.id} className="align-top">
@@ -148,6 +151,22 @@ export default async function PrestationsMaterielPage() {
                   <a href={`tel:${p.client_telephone.replace(/[^\d+]/g, '')}`} dir="ltr" className="inline-flex items-center gap-1 text-xs text-primary underline">
                     <Phone className="h-3 w-3" aria-hidden /> {p.client_telephone}
                   </a>
+                  {(p.localisation_adresse || (p.latitude != null && p.longitude != null)) && (
+                    <span className="mt-0.5 flex items-center gap-1 text-xs text-foreground-muted">
+                      <MapPin className="h-3 w-3 shrink-0 text-primary" aria-hidden />
+                      {p.localisation_adresse && <span>{p.localisation_adresse}</span>}
+                      {p.latitude != null && p.longitude != null && (
+                        <a
+                          href={`https://www.google.com/maps?q=${p.latitude},${p.longitude}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary underline"
+                        >
+                          ({Number(p.latitude).toFixed(4)}, {Number(p.longitude).toFixed(4)})
+                        </a>
+                      )}
+                    </span>
+                  )}
                 </td>
                 <td className={`${td} text-right tabular-nums`}>
                   {nombre(p.quantite_traitee)} {unite(p)}

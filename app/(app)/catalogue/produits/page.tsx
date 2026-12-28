@@ -8,14 +8,17 @@ import { PageHeader, TableWrap, th, td } from '@/components/ui/card'
 import { LigneActions } from '@/components/LigneActions'
 import { deleteProduit, updateProduit } from '../../referentiels/edition'
 import { ExportButtons } from '@/components/ExportButtons'
-import { SimpleCreateForm } from '@/components/SimpleCreateForm'
+import { ProduitCreateForm } from './ProduitCreateForm'
 import { addProduit } from '../../operations/actions'
 
 export default async function ProduitsPage() {
   const ctx = await getContexte()
   const t = creerT(ctx.lang)
   const supabase = await createClient()
-  const { data: produits } = await supabase.from('produits').select('*').order('code')
+  const [{ data: produits }, { data: magasins }] = await Promise.all([
+    supabase.from('produits').select('*').order('code'),
+    supabase.from('magasins').select('id, code, nom').eq('actif', true).order('code'),
+  ])
   const peutModifier = ctx.role === 'admin'
   const peutEcrire = peutMenu(ctx, '/catalogue/produits', ['admin', 'comptable', 'chef_departement'])
 
@@ -25,19 +28,10 @@ export default async function ProduitsPage() {
         titre={t('Produits')}
         description={t('La catégorie détermine les comptes de stock, de variation de stock et de vente utilisés.')}
       >
-        <SimpleCreateForm
-          titre={t('Nouveau produit')}
+        <ProduitCreateForm
           disabled={!peutEcrire}
           action={addProduit}
-          champs={[
-            { name: 'code', label: t('Code'), required: true },
-            { name: 'nom', label: t('Désignation'), required: true },
-            { name: 'categorie', label: t('Catégorie'), type: 'select', required: true, options: CATEGORIES.map((c) => ({ ...c, label: t(c.label) })) },
-            { name: 'unite', label: t('Unité'), defaultValue: 'kg' },
-            { name: 'taux_tva', label: t('TVA %'), type: 'number', step: '0.01', defaultValue: '0' },
-            { name: 'prix_reference', label: t('Prix de référence'), type: 'number', step: '0.01' },
-            { name: 'variete_obligatoire', label: t('Variété obligatoire au pointage'), type: 'select', required: true, defaultValue: 'non', options: [{ value: 'non', label: t('Non') }, { value: 'oui', label: t('Oui') }] },
-          ]}
+          magasins={(magasins ?? []).map((m) => ({ id: m.id, code: m.code, nom: m.nom }))}
         />
         <ExportButtons titre={t('Produits')} sousTitre={ctx.organisationNom} fichier="produits"
           colonnes={[t('Code'), t('Désignation'), t('Catégorie'), t('Unité'), t('TVA'), t('Prix réf.')]}

@@ -75,8 +75,13 @@ async function lirePointage(f: FormData, supabase: Awaited<ReturnType<typeof cre
     }
   }
   const montant = nombre(f, 'montant') ?? 0
+  const latitude = nombre(f, 'latitude')
+  const longitude = nombre(f, 'longitude')
   for (const v of [tarif_unitaire, prix_unitaire_part, montant]) {
     if (v !== null && (Number.isNaN(v) || v < 0)) return { error: 'Montant ou tarif invalide.' }
+  }
+  if ((latitude !== null && Number.isNaN(latitude)) || (longitude !== null && Number.isNaN(longitude))) {
+    return { error: 'Coordonnées GPS invalides.' }
   }
 
   const materiel_id = opt(f, 'materiel_id')
@@ -105,6 +110,9 @@ async function lirePointage(f: FormData, supabase: Awaited<ReturnType<typeof cre
       taux_part,
       prix_unitaire_part,
       montant,
+      latitude,
+      longitude,
+      localisation_adresse: opt(f, 'localisation_adresse'),
     },
   }
 }

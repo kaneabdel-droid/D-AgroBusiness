@@ -217,6 +217,19 @@ function matchPattern(val: any, pattern: string, caseInsensitive: boolean): bool
   return re.test(s)
 }
 
+function applyTableDefaults(table: string, rec: Record<string, any>) {
+  const tablesActif = [
+    'departements', 'secteurs_projets', 'magasins', 'produits', 'tiers',
+    'comptes_tresorerie', 'employes', 'nomenclatures', 'utilisateurs', 'comptes_comptables',
+  ]
+  if (tablesActif.includes(table) && rec.actif === undefined) rec.actif = true
+  if (table === 'campagnes' && rec.statut === undefined) rec.statut = 'ouverte'
+  if (table === 'exercices_comptables' && rec.statut === undefined) rec.statut = 'ouvert'
+  if (table === 'contrats_depot' && rec.statut === undefined) rec.statut = 'actif'
+  if (table === 'materiels' && rec.statut === undefined) rec.statut = 'en_service'
+  if (table === 'productions' && rec.statut === undefined) rec.statut = 'en_cours'
+}
+
 type FilterFn = (row: Record<string, any>) => boolean
 
 function buildSingleCondition(col: string, op: string, rawVal: any): FilterFn {
@@ -224,6 +237,8 @@ function buildSingleCondition(col: string, op: string, rawVal: any): FilterFn {
     const val = getNestedValue(row, col)
     switch (op) {
       case 'eq':
+        if (col === 'actif' && rawVal === true && val === undefined) return true
+        if (col === 'statut' && val === undefined && ['ouverte', 'ouvert', 'actif', 'en_service'].includes(String(rawVal))) return true
         return val === rawVal || (val !== null && val !== undefined && String(val) === String(rawVal))
       case 'neq':
         return !(val === rawVal || (val !== null && val !== undefined && String(val) === String(rawVal)))
@@ -434,6 +449,7 @@ export class LocalQueryBuilder {
           if (this.table !== 'organisations' && rec.organisation_id === undefined) {
             rec.organisation_id = db.activeGieId
           }
+          applyTableDefaults(this.table, rec)
           rows.push(rec)
           inserted.push(rec)
         }
@@ -462,6 +478,7 @@ export class LocalQueryBuilder {
             if (this.table !== 'organisations' && rec.organisation_id === undefined) {
               rec.organisation_id = db.activeGieId
             }
+            applyTableDefaults(this.table, rec)
             rows.push(rec)
             affected.push(rec)
           }

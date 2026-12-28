@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Pencil, Plus, X } from 'lucide-react'
+import { MapPin, Pencil, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -35,6 +35,9 @@ export type PrestationValeurs = {
   taux_part: number | null
   prix_unitaire_part: number | null
   montant: number
+  latitude?: number | null
+  longitude?: number | null
+  localisation_adresse?: string | null
 }
 
 const s = (v: number | string | null | undefined) => (v === null || v === undefined ? '' : String(v))
@@ -79,6 +82,32 @@ export function PrestationMaterielForm({
   const [taux, setTaux] = useState(s(v?.taux_part))
   const [prixPart, setPrixPart] = useState(s(v?.prix_unitaire_part))
   const [montant, setMontant] = useState(s(v?.montant))
+  const [latitude, setLatitude] = useState(s(v?.latitude))
+  const [longitude, setLongitude] = useState(s(v?.longitude))
+  const [localisationAdresse, setLocalisationAdresse] = useState(s(v?.localisation_adresse))
+  const [gpsChargement, setGpsChargement] = useState(false)
+  const [gpsErreur, setGpsErreur] = useState<string | null>(null)
+
+  function capturerPositionGps() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsErreur(t('Géolocalisation non prise en charge par ce navigateur.'))
+      return
+    }
+    setGpsChargement(true)
+    setGpsErreur(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toFixed(6))
+        setLongitude(pos.coords.longitude.toFixed(6))
+        setGpsChargement(false)
+      },
+      () => {
+        setGpsErreur(t('Impossible d’obtenir la position GPS. Vérifiez les autorisations.'))
+        setGpsChargement(false)
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
+  }
 
   const produit = produits.find((p) => p.id === produitId)
   const part = mode === 'part_recolte' && obtenue && taux ? arrondi((Number(obtenue) * Number(taux)) / 100) : null
@@ -382,6 +411,38 @@ export function PrestationMaterielForm({
             <Label htmlFor="montant">{t('Montant')}</Label>
             <Input id="montant" name="montant" type="number" inputMode="decimal" min="0" step="0.01" required value={montant} onChange={(e) => setMontant(e.target.value)} />
             <p className="text-xs text-foreground-muted">{t('Calculé automatiquement, modifiable.')}</p>
+          </div>
+        </fieldset>
+
+        <fieldset className={bloc}>
+          <legend className={legende}>{t('Géolocalisation terrain')}</legend>
+          <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+            <Button type="button" size="sm" variant="outline" onClick={capturerPositionGps} disabled={gpsChargement}>
+              <MapPin className="h-4 w-4" aria-hidden /> {gpsChargement ? t('Localisation en cours…') : t('Capturer ma position GPS')}
+            </Button>
+            {latitude && longitude && (
+              <a
+                href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-primary underline"
+              >
+                {latitude}, {longitude}
+              </a>
+            )}
+            {gpsErreur && <span className="text-xs text-danger">{gpsErreur}</span>}
+          </div>
+          <div className={champ}>
+            <Label htmlFor="latitude">{t('Latitude')}</Label>
+            <Input id="latitude" name="latitude" type="number" step="0.000001" value={latitude} onChange={(e) => setLatitude(e.target.value)} placeholder="ex. 14.716677" />
+          </div>
+          <div className={champ}>
+            <Label htmlFor="longitude">{t('Longitude')}</Label>
+            <Input id="longitude" name="longitude" type="number" step="0.000001" value={longitude} onChange={(e) => setLongitude(e.target.value)} placeholder="ex. -17.467686" />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="localisation_adresse">{t('Localité / Parcelle / Repère')}</Label>
+            <Input id="localisation_adresse" name="localisation_adresse" value={localisationAdresse} onChange={(e) => setLocalisationAdresse(e.target.value)} placeholder={t('ex. Parcelle Nord, Village Keur Moussa')} />
           </div>
         </fieldset>
 
