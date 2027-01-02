@@ -589,6 +589,13 @@ export function createNeonClient(options: { isAdmin?: boolean } = {}) {
         }
       },
 
+      async getClaims() {
+        const res = await this.getUser()
+        const u = res.data?.user
+        if (!u) return { data: null, error: res.error }
+        return { data: { claims: { sub: u.id, email: u.email } }, error: null }
+      },
+
       async signInWithPassword({ email, password }: { email: string; password: string }) {
         try {
           const sql = getSql()
@@ -598,7 +605,18 @@ export function createNeonClient(options: { isAdmin?: boolean } = {}) {
             [cleanEmail]
           )) as any[]
           const user = rows[0]
-          if (!user || !(await verifyPassword(password, user.encrypted_password))) {
+          if (!user) {
+            return { data: { user: null, session: null }, error: { message: 'Email ou mot de passe invalide.' } }
+          }
+          let ok = await verifyPassword(password, user.encrypted_password)
+          if (!ok && user.encrypted_password?.startsWith('$2')) {
+            const chk = (await sql.query(
+              'SELECT (crypt($1, $2) = $2) AS ok',
+              [password, user.encrypted_password]
+            )) as any[]
+            ok = Boolean(chk[0]?.ok)
+          }
+          if (!ok) {
             return { data: { user: null, session: null }, error: { message: 'Email ou mot de passe invalide.' } }
           }
           await setSessionCookie({ id: user.id, email: user.email })
@@ -611,6 +629,34 @@ export function createNeonClient(options: { isAdmin?: boolean } = {}) {
           }
         } catch (err: any) {
           return { data: { user: null, session: null }, error: { message: err?.message || 'Erreur de connexion' } }
+        }
+      },
+
+      async verifyOtp({ token_hash }: { token_hash: string; type?: string }) {
+        try {
+          const session = await verifyNeonSession(token_hash)
+          if (!session) {
+            return { data: { user: null, session: null }, error: { message: 'Jeton de connexion invalide ou expiré.' } }
+          }
+          const sql = getSql()
+          const rows = (await sql.query(
+            'SELECT id, email, raw_user_meta_data FROM auth.users WHERE id = $1 LIMIT 1',
+            [session.sub]
+          )) as any[]
+          const user = rows[0]
+          if (!user) {
+            return { data: { user: null, session: null }, error: { message: 'Utilisateur introuvable.' } }
+          }
+          await setSessionCookie({ id: user.id, email: user.email })
+          return {
+            data: {
+              user: { id: user.id, email: user.email, user_metadata: user.raw_user_meta_data || {} },
+              session: { access_token: 'neon-session' },
+            },
+            error: null,
+          }
+        } catch (err: any) {
+          return { data: { user: null, session: null }, error: { message: err?.message || 'Erreur verifyOtp' } }
         }
       },
 
@@ -779,6 +825,31 @@ export function createNeonClient(options: { isAdmin?: boolean } = {}) {
             return { data: {}, error: null }
           } catch (err: any) {
             return { data: {}, error: { message: err?.message || 'Erreur deleteUser' } }
+          }
+        },
+
+        async generateLink({ email }: { type: string; email: string }) {
+          try {
+            const sql = getSql()
+            const cleanEmail = email.trim().toLowerCase()
+            const rows = (await sql.query(
+              'SELECT id, email, raw_user_meta_data FROM auth.users WHERE LOWER(email) = $1 LIMIT 1',
+              [cleanEmail]
+            )) as any[]
+            const user = rows[0]
+            if (!user) {
+              return { data: null, error: { message: `Utilisateur introuvable : ${cleanEmail}` } }
+            }
+            const tokenHash = await signNeonSession({ id: user.id, email: user.email })
+            return {
+              data: {
+                user: { id: user.id, email: user.email, user_metadata: user.raw_user_meta_data || {} },
+                properties: { hashed_token: tokenHash },
+              },
+              error: null,
+            }
+          } catch (err: any) {
+            return { data: null, error: { message: err?.message || 'Erreur generateLink' } }
           }
         },
       },
