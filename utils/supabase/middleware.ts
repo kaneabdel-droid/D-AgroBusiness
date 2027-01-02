@@ -1,3 +1,4 @@
+import { NEON_SESSION_COOKIE, isNeonMode, verifyNeonSession } from '@/lib/neon-engine/session'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAdminEmail } from '@/lib/admin/auth'
@@ -67,6 +68,31 @@ function createAdminIdentityMiddlewareClient(
 }
 
 export async function updateSession(request: NextRequest) {
+  if (isNeonMode()) {
+    const { pathname } = request.nextUrl
+    if (pathname.startsWith('/api/pg-db') || pathname.startsWith('/api/pg-files')) {
+      return NextResponse.next({ request })
+    }
+    const neonToken = request.cookies.get(NEON_SESSION_COOKIE)?.value
+    const neonSession = await verifyNeonSession(neonToken)
+    const isPublic =
+      typeof PUBLIC_PREFIXES !== 'undefined' &&
+      Array.isArray(PUBLIC_PREFIXES) &&
+      PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    if (!neonSession && !isPublic) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.search = ''
+      return NextResponse.redirect(url)
+    }
+    if (neonSession && pathname === '/login') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/'
+      url.search = ''
+      return NextResponse.redirect(url)
+    }
+    return NextResponse.next({ request })
+  }
   if (process.env.DEMBA_LOCAL_MODE === '1') {
     if (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/connexion') { const url = request.nextUrl.clone(); url.pathname = '/'; return NextResponse.redirect(url) }
     return NextResponse.next({ request })
